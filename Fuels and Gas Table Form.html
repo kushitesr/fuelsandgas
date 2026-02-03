@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<!-- saved from url=(0066)file:///C:/Users/Hp/Downloads/python1/fuels%20and%20gas/fuels.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuels and Gas Table Form</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        select, input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            flex: 1;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .view-btn {
+            background-color: #2196F3;
+        }
+        .view-btn:hover {
+            background-color: #0b7dda;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        .status-pending {
+            color: orange;
+            font-weight: bold;
+        }
+        .status-delivered {
+            color: green;
+            font-weight: bold;
+        }
+        .status-cancelled {
+            color: red;
+            font-weight: bold;
+        }
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        .form-row > div {
+            flex: 1;
+        }
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 800px;
+            border-radius: 10px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚢 Fuels and Gas Table Form</h1>
+        <form id="fuelForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="port">Port Name</label>
+                    <select id="port" required="">
+                        <option value="">Select Port</option>
+                        <option value="Dar Es Salaam">Dar Es Salaam</option>
+                        <option value="Mbea">Mbea</option>
+                        <option value="Nakala">Nakala</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="supplier">Supplier</label>
+                    <select id="supplier" required="">
+                        <option value="">Select Supplier</option>
+                        <option value="Oil Com">Oil Com</option>
+                        <option value="MCCL">MCCL</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="product">Products</label>
+                    <select id="product" required="">
+                        <option value="">Select Product</option>
+                        <option value="petrol">petrol</option>
+                        <option value="diesel">diesel</option>
+                        <option value="paraffin">paraffin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="month">Month</label>
+                    <select id="month" required="">
+                        <option value="">Select Month</option>
+                        <option value="January">January</option>
+                        <option value="February">February</option>
+                        <option value="March">March</option>
+                        <option value="April">April</option>
+                        <option value="May">May</option>
+                        <option value="June">June</option>
+                        <option value="July">July</option>
+                        <option value="August">August</option>
+                        <option value="September">September</option>
+                        <option value="October">October</option>
+                        <option value="November">November</option>
+                        <option value="December">December</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" required="">
+                    <option value="">Select Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+            <div class="button-group">
+                <button type="submit">Add Entry</button>
+                <button type="button" class="view-btn" id="viewBtn">View Entry</button>
+            </div>
+        </form>
+        <table id="fuelTable">
+            <thead>
+                <tr>
+                    <th>Port Name</th>
+                    <th>Supplier</th>
+                    <th>Products</th>
+                    <th>Month</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Rows will be added here -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal for View Entry -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <span class="close">×</span>
+            <h2>View Entry Table</h2>
+            <table id="viewTable">
+                <thead>
+                    <tr>
+                        <th>Supplier</th>
+                        <th>Month</th>
+                        <th>Exchange</th>
+                        <th>Plats FOB</th>
+                        <th>More</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Rows will be populated here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('fuelForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const port = document.getElementById('port').value;
+            const supplier = document.getElementById('supplier').value;
+            const product = document.getElementById('product').value;
+            const month = document.getElementById('month').value;
+            const status = document.getElementById('status').value;
+            
+            if (!port || !supplier || !product || !month || !status) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+            
+            const tableBody = document.querySelector('#fuelTable tbody');
+            const newRow = tableBody.insertRow();
+            
+            newRow.insertCell(0).textContent = port;
+            newRow.insertCell(1).textContent = supplier;
+            newRow.insertCell(2).textContent = product;
+            newRow.insertCell(3).textContent = month;
+            
+            const statusCell = newRow.insertCell(4);
+            statusCell.textContent = status;
+            if (status === 'Pending') {
+                statusCell.classList.add('status-pending');
+            } else if (status === 'Delivered') {
+                statusCell.classList.add('status-delivered');
+            } else if (status === 'Cancelled') {
+                statusCell.classList.add('status-cancelled');
+            }
+            
+            // Clear form
+            document.getElementById('fuelForm').reset();
+        });
+
+        // View Entry button: Open modal and populate view table
+        document.getElementById('viewBtn').addEventListener('click', function() {
+            const modal = document.getElementById('viewModal');
+            const viewTableBody = document.querySelector('#viewTable tbody');
+            viewTableBody.innerHTML = ''; // Clear previous data
+            
+            const mainTableRows = document.querySelectorAll('#fuelTable tbody tr');
+            mainTableRows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const supplier = cells[1].textContent;
+                const month = cells[3].textContent;
+                // For demo, use placeholder data for Exchange, Plats FOB, More (since not in main table)
+                // In a real app, you'd store this data separately or add fields
+                const exchange = 'USD to TZS'; // Placeholder
+                const platsFob = 'Price per unit'; // Placeholder
+                const more = 'Additional details'; // Placeholder
+                
+                const newRow = viewTableBody.insertRow();
+                newRow.insertCell(0).textContent = supplier;
+                newRow.insertCell(1).textContent = month;
+                newRow.insertCell(2).textContent = exchange;
+                newRow.insertCell(3).textContent = platsFob;
+                newRow.insertCell(4).textContent = more;
+            });
+            
+            modal.style.display = 'block';
+        });
+
+        // Close modal
+        document.querySelector('.close').addEventListener('click', function() {
+            document.getElementById('viewModal').style.display = 'none';
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('viewModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    </script>
+
+</body></html>

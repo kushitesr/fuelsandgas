@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Previous Months</title>
+    <style>
+        body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial;margin:0;padding:24px;background:#f7fdf7;color:#0f172a}
+        .card{max-width:980px;margin:0 auto;background:#fff;padding:18px;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,0.06);border:1px solid rgba(15,23,42,0.04)}
+        label{display:block;margin-bottom:6px;font-weight:700}
+        select,input,button{padding:8px;border-radius:8px;border:1px solid rgba(15,23,42,0.06);font-size:14px}
+        .controls{display:flex;gap:8px;align-items:end;margin-bottom:12px}
+        table{width:100%;border-collapse:collapse;margin-top:12px}
+        th,td{padding:10px;border-bottom:1px solid rgba(15,23,42,0.06);text-align:left}
+        th{background:linear-gradient(90deg,#16a34a,#6ee7b7);color:#fff}
+        a.back{display:inline-block;margin-bottom:12px;color:#16a34a;text-decoration:none;font-weight:700}
+    </style>
+</head>
+<body>
+    <div class="card">
+        <a class="back" href="fuels.html">← Back to Fuels</a>
+        <h1 style="margin:0 0 12px 0;color:#0b1220">View Previous Months</h1>
+        <form id="prevForm">
+            <div style="display:grid;grid-template-columns:1fr 240px 120px;gap:12px;align-items:end">
+                <div>
+                    <label for="monthSelect">Month</label>
+                    <select id="monthSelect" name="month">
+                        <option value="">-- Select month --</option>
+                        <option>January</option>
+                        <option>February</option>
+                        <option>March</option>
+                        <option>April</option>
+                        <option>May</option>
+                        <option>June</option>
+                        <option>July</option>
+                        <option>August</option>
+                        <option>September</option>
+                        <option>October</option>
+                        <option>November</option>
+                        <option>December</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="supplierSelect">Supplier (optional)</label>
+                    <select id="supplierSelect" name="supplier">
+                        <option value="">-- Any supplier --</option>
+                    </select>
+                </div>
+                <div class="controls">
+                    <button type="submit" id="viewBtn">View</button>
+                    <button type="button" id="showAllBtn">Show All</button>
+                </div>
+            </div>
+        </form>
+
+        <div id="results">
+            <table id="resultsTable">
+                <thead>
+                    <tr><th>Supplier</th><th>Month</th><th>Details</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // populate suppliers from backend if available
+        fetch('/options').then(r=>r.json()).then(data=>{
+            const sel = document.getElementById('supplierSelect');
+            if (!data || !data.suppliers) return;
+            data.suppliers.forEach(s=>{
+                const opt = document.createElement('option'); opt.value = s; opt.textContent = s; sel.appendChild(opt);
+            });
+        }).catch(()=>{});
+
+        function renderEntries(entries){
+            const tbody = document.querySelector('#resultsTable tbody'); tbody.innerHTML = '';
+            entries.forEach(e=>{
+                const tr = document.createElement('tr');
+                const td1 = document.createElement('td'); td1.textContent = e.supplier || '';
+                const td2 = document.createElement('td'); td2.textContent = e.month || '';
+                const td3 = document.createElement('td');
+                try{
+                    const d = typeof e.details === 'string' ? JSON.parse(e.details) : e.details;
+                    if (d && d.categories){
+                        const parts = [];
+                        for (const k in d.categories) parts.push(k+': '+(d.categories[k].value || d.categories[k] || '-'));
+                        td3.textContent = parts.join(' | ');
+                    } else td3.textContent = e.details ? (typeof e.details==='string'?e.details:JSON.stringify(e.details)) : '';
+                }catch(_){ td3.textContent = e.details || ''; }
+                tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('prevForm').addEventListener('submit', function(ev){
+            ev.preventDefault();
+            const month = document.getElementById('monthSelect').value;
+            const supplier = document.getElementById('supplierSelect').value;
+            fetch('/list').then(r=>r.json()).then(entries=>{
+                let filtered = entries;
+                if (month) filtered = filtered.filter(e => e.month === month);
+                if (supplier) filtered = filtered.filter(e => e.supplier === supplier);
+                renderEntries(filtered);
+            }).catch(err=>{ console.error(err); alert('Could not load entries'); });
+        });
+
+        document.getElementById('showAllBtn').addEventListener('click', function(){
+            fetch('/list').then(r=>r.json()).then(entries=>{ renderEntries(entries); }).catch(()=>alert('Could not load entries'));
+        });
+
+        // initial: show previous month by default
+        (function showPrev(){
+            const now = new Date(); const prev = new Date(now.getFullYear(), now.getMonth()-1,1);
+            const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+            const prevName = months[prev.getMonth()];
+            document.getElementById('monthSelect').value = prevName;
+            // trigger submit to load
+            document.getElementById('prevForm').dispatchEvent(new Event('submit'));
+        })();
+    </script>
+</body>
+</html>

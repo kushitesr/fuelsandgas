@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuels and Gas Table Form</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        :root{
+            --bg1: linear-gradient(180deg,#f0fdf4 0%, #f8fef6 100%);
+            --card-bg: rgba(255,255,255,0.9);
+            --accent: #16a34a; /* green-600 */
+            --accent-2: #10b981; /* green-500 */
+            --muted: #6b7280;
+            --radius: 12px;
+            --glass: rgba(255,255,255,0.6);
+        }
+        *{box-sizing:border-box}
+        body{
+              font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+            margin:0;min-height:100vh;background:var(--bg1);display:flex;align-items:flex-start;justify-content:center;padding:36px;
+            color:#0f172a;
+        }
+        .container{
+            width:100%;max-width:1000px;border-radius:16px;padding:22px;background:linear-gradient(180deg, rgba(255,255,255,0.7), rgba(250,255,250,0.85));box-shadow:0 10px 30px rgba(16,24,40,0.08);border:1px solid rgba(34,197,94,0.04)
+        }
+        header.app-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+        header h1{font-size:20px;margin:0;color:var(--accent)}
+        header p{margin:0;color:var(--muted);font-size:13px}
+
+        .card{background:var(--card-bg);border-radius:var(--radius);padding:16px;margin-bottom:14px;border:1px solid rgba(15,23,42,0.04)}
+        h2{margin:0 0 10px 0;color:#0b1220;font-size:16px}
+
+        .form-row{display:flex;gap:12px}
+        .form-row>div{flex:1}
+        label{display:block;font-weight:600;color:#111827;margin-bottom:6px;font-size:13px}
+        select,input[type=date],input[type=number],input[type=text],textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(15,23,42,0.08);background:#fff;color:#0b1220;font-size:14px;outline:none;transition:box-shadow .18s ease, border-color .12s}
+        select:focus,input[type=date]:focus,input[type=number]:focus,input[type=text]:focus,textarea:focus{box-shadow:0 6px 18px rgba(22,163,74,0.08);border-color:var(--accent)}
+        .small{font-size:13px;color:var(--muted)}
+
+        #categoriesGrid{display:flex;flex-direction:column;gap:8px}
+        .cat-row{display:grid;grid-template-columns:1fr;align-items:center;gap:10px;padding:8px;border-radius:8px;background:linear-gradient(90deg, rgba(245,247,255,0.6), rgba(255,255,255,0.4));}
+        .cat-row label{margin:0;font-weight:600;color:#0f172a}
+        .cat-row input.cat-input{width:100%;padding:8px;border-radius:6px;border:1px solid rgba(15,23,42,0.06)}
+        .cat-row .extra-input{width:100%;padding:8px;border-radius:6px;border:1px solid rgba(15,23,42,0.06);font-size:13px}
+        .cat-row button{margin-left:6px}
+        /* extra columns hidden until port selected */
+        .extra-col{display:none}
+
+        .supplier-input{width:100%;padding:8px;border-radius:6px;border:1px solid rgba(22,163,74,0.2);background:#fff;color:#0b1220;font-size:13px;outline:none;transition:box-shadow .18s ease, border-color .12s}
+        .supplier-input:focus{box-shadow:0 4px 12px rgba(22,163,74,0.1);border-color:var(--accent)}
+        .supplier-input-group{display:flex;flex-direction:column;gap:6px}
+        .supplier-input-label{font-size:12px;font-weight:600;color:#0f172a;margin-bottom:2px}
+
+        .controls{display:flex;gap:10px}
+        button{cursor:pointer;border-radius:8px;padding:10px 14px;border:none;font-weight:600}
+        button[type=submit]{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 8px 20px rgba(22,163,74,0.12)}
+        .view-btn{background:#fff;border:1px solid rgba(15,23,42,0.06);color:var(--accent)}
+        .btn-delete{background:#ef4444;color:#fff;padding:8px 10px;border-radius:8px;border:none}
+
+        #newCatName,#newCatValue{border:1px dashed rgba(15,23,42,0.06);background:transparent}
+
+        /* Modal */
+        .modal{display:none;position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg, rgba(2,6,23,0.4), rgba(2,6,23,0.45))}
+        .modal-content{width:90%;max-width:900px;background:linear-gradient(180deg,#fff,#fcfdff);padding:18px;border-radius:12px;box-shadow:0 30px 80px rgba(2,6,23,0.4)}
+        .close{float:right;background:transparent;border:none;font-size:22px;color:#111827}
+
+        #viewTable{width:100%;border-collapse:collapse;margin-top:12px}
+        #viewTable th,#viewTable td{padding:12px;border-bottom:1px solid rgba(15,23,42,0.06);text-align:left}
+        #viewTable th{background:linear-gradient(90deg,var(--accent),#6ee7b7);color:#fff;border-radius:6px}
+
+        @media (max-width:800px){.form-row{flex-direction:column}.cat-row{flex-direction:column;align-items:stretch}.cat-row input.cat-input{width:100%}}
+        /* Scroll controls for compact view */
+        .categories-column, .supplier-column{position:relative}
+        .categories-content, .supplier-content{max-height:320px;overflow:auto;padding-right:6px}
+        .small-scroll{position:absolute;right:8px;width:34px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#fff;border:1px solid rgba(15,23,42,0.06);box-shadow:0 6px 18px rgba(2,6,23,0.06);cursor:pointer;font-weight:700}
+        .small-scroll.up{top:8px}
+        .small-scroll.down{bottom:8px}
+        /* Slightly reduce supplier column content padding to fit more rows */
+        .supplier-column .supplier-content{padding-top:6px;padding-bottom:6px}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Fuels and Gas</h1>
+        <form id="fuelForm">
+            <!-- Action buttons -->
+            <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
+                <button type="button" id="calcBtn" style="background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;padding:8px 12px;border-radius:8px;border:none">Calculate</button>
+                <button type="button" id="viewPrevBtn" class="view-btn" style="padding:8px 12px;border-radius:8px">View Previous Month</button>
+                <button type="button" id="formulasBtn" class="view-btn" style="padding:8px 12px;border-radius:8px">Formulas</button>
+                <div style="margin-left:auto;color:var(--muted);font-size:13px">Quick actions</div>
+            </div>
+
+            <!-- Top section: main selectors arranged per request -->
+            <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start">
+                <!-- Left column: Port, Supplier, Month -->
+                <div>
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                        <div>
+                            <label for="port">Port</label>
+                            <select id="port" name="port" required>
+                                <option value="">Select Port</option>
+                                <option value="Dar Es Salaam">Dar Es Salaam</option>
+                                <option value="Mbeya">Mbeya</option>
+                                <option value="Nakala">Nakala</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="supplier">Supplier</label>
+                            <select id="supplier" name="supplier" required>
+                                <option value="">Select Supplier</option>
+                                <option value="Oil Com">Oil Com</option>
+                                <option value="MCCL">MCCL</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="month">Month</label>
+                            <select id="month" name="month" required>
+                                <option value="">Select Month</option>
+                                <option value="January">January</option>
+                                <option value="February">February</option>
+                                <option value="March">March</option>
+                                <option value="April">April</option>
+                                <option value="May">May</option>
+                                <option value="June">June</option>
+                                <option value="July">July</option>
+                                <option value="August">August</option>
+                                <option value="September">September</option>
+                                <option value="October">October</option>
+                                <option value="November">November</option>
+                                <option value="December">December</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right column: Product, Status -->
+                <div>
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                        <div>
+                            <label for="product">Product</label>
+                            <select id="product" name="product" required>
+                                <option value="">Select Product</option>
+                                <option value="Petrol">Petrol</option>
+                                <option value="Diesel">Diesel</option>
+                                <option value="Paraffin">Paraffin</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="status">Status</label>
+                            <select id="status" name="status" required>
+                                <option value="">Select Status</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Delivered">Delivered</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories section -->
+            <div style="border:1px solid #e6e6e6;padding:16px;border-radius:8px;background:#fff;margin-bottom:16px;">
+                <h2 style="margin-top:0;margin-bottom:12px;font-size:18px;color:#333;">Categories / Figures</h2>
+                <p style="margin:0 0 12px 0;color:#666;font-size:14px;">Enter numeric values for each category. Add custom categories if needed.</p>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px;">
+                    <!-- Left side: Categories -->
+                    <div>
+                        <div class="categories-column">
+                            <button id="catScrollUp" class="small-scroll up" style="display:none">▲</button>
+                            <div id="categoriesGrid" class="categories-content">
+                    <!-- Predefined category rows (wrapped) -->
+                    <div class="cat-row" data-predefined="true">
+                        <label>Ex-Tank Margin</label>
+                        <input type="number" step="any" class="cat-input" data-name="Ex-Tank Margin" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="Ex-Tank Margin|Oil-Com Dar" placeholder="Oil-Com Dar" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="Ex-Tank Margin|Oil-Com MCCL" placeholder="Oil-Com MCCL" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="Ex-Tank Margin|Oil-Com sample" placeholder="Oil-Com sample" />
+                    </div>
+                    <div class="cat-row" data-predefined="true">
+                        <label>Platt's (FOB Med)</label>
+                        <input type="number" step="any" class="cat-input" data-name="Platt's (FOB Med)" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="Platt's (FOB Med)|Oil-Com Dar" placeholder="Oil-Com Dar" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="Platt's (FOB Med)|Oil-Com MCCL" placeholder="Oil-Com MCCL" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="Platt's (FOB Med)|Oil-Com sample" placeholder="Oil-Com sample" />
+                    </div>
+                    <div class="cat-row" data-predefined="true">
+                        <label>FOB (Port of Discharge)</label>
+                        <input type="number" step="any" class="cat-input" data-name="FOB (Port of Discharge)" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="FOB (Port of Discharge)|Oil-Com Dar" placeholder="Oil-Com Dar" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="FOB (Port of Discharge)|Oil-Com MCCL" placeholder="Oil-Com MCCL" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="FOB (Port of Discharge)|Oil-Com sample" placeholder="Oil-Com sample" />
+                    </div>
+                    <div class="cat-row" data-predefined="true">
+                        <label>X-change Rate (US$)</label>
+                        <input type="number" step="any" class="cat-input" data-name="X-change Rate (US$)" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="X-change Rate (US$)|Oil-Com Dar" placeholder="Oil-Com Dar" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="X-change Rate (US$)|Oil-Com MCCL" placeholder="Oil-Com MCCL" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="X-change Rate (US$)|Oil-Com sample" placeholder="Oil-Com sample" />
+                    </div>
+                    <div class="cat-row" data-predefined="true">
+                        <label>Finance charge & Com.</label>
+                        <input type="number" step="any" class="cat-input" data-name="Finance charge & Com." />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="Finance charge & Com.|Oil-Com Dar" placeholder="Oil-Com Dar" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="Finance charge & Com.|Oil-Com MCCL" placeholder="Oil-Com MCCL" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="Finance charge & Com.|Oil-Com sample" placeholder="Oil-Com sample" />
+                    </div>
+                    <div class="cat-row" data-predefined="true">
+                        <label>Density</label>
+                        <input type="number" step="any" class="cat-input" data-name="Density" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="Density|Oil-Com Dar" placeholder="Oil-Com Dar" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="Density|Oil-Com MCCL" placeholder="Oil-Com MCCL" />
+                        <input type="number" step="any" class="extra-input extra-col" data-name="Density|Oil-Com sample" placeholder="Oil-Com sample" />
+                    </div>
+                    <div class="cat-row" data-predefined="true"><label>FOB US$/MT</label><input type="number" step="any" class="cat-input" data-name="FOB US$/MT" /></div>
+                    <div class="cat-row" data-predefined="true"><label>FOB (tpl)</label><input type="number" step="any" class="cat-input" data-name="FOB (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Storage loss (tpl)</label><input type="number" step="any" class="cat-input" data-name="Storage loss (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Handling (US$/M3)</label><input type="number" step="any" class="cat-input" data-name="Handling (US$/M3)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Handling (tpl)</label><input type="number" step="any" class="cat-input" data-name="Handling (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>RAIL US$ Tonne</label><input type="number" step="any" class="cat-input" data-name="RAIL US$ Tonne" /></div>
+                    <div class="cat-row" data-predefined="true"><label>RAIL (tpl)</label><input type="number" step="any" class="cat-input" data-name="RAIL (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Railage (Chil-Chpk) (tpl)</label><input type="number" step="any" class="cat-input" data-name="Railage (Chil-Chpk) (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Railage (BT-LL) (MK/tonne)</label><input type="number" step="any" class="cat-input" data-name="Railage (BT-LL) (MK/tonne)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Railage (BT-LL) (tpl)</label><input type="number" step="any" class="cat-input" data-name="Railage (BT-LL) (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Rail loss (%)</label><input type="number" step="any" class="cat-input" data-name="Rail loss (%)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Rail loss (tpl)</label><input type="number" step="any" class="cat-input" data-name="Rail loss (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Storage loss (%)</label><input type="number" step="any" class="cat-input" data-name="Storage loss (%)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Road (forex)US$/M3</label><input type="number" step="any" class="cat-input" data-name="Road (forex)US$/M3" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Road (tpl)</label><input type="number" step="any" class="cat-input" data-name="Road (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Clearing / handling Charge (tpl)</label><input type="number" step="any" class="cat-input" data-name="Clearing / handling Charge (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>BROKER COMMISSION (tpl)</label><input type="number" step="any" class="cat-input" data-name="BROKER COMMISSION (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>GIT Ins (tpl)</label><input type="number" step="any" class="cat-input" data-name="GIT Ins (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>ROAD loss (%)</label><input type="number" step="any" class="cat-input" data-name="ROAD loss (%)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>DUTY (to calc)</label><input type="number" step="any" class="cat-input" data-name="DUTY (to calc)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>EXCISE DUTY (rd loss, Road loss tpl)</label><input type="number" step="any" class="cat-input" data-name="EXCISE DUTY (rd loss, Road loss tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Road loss (tpl)</label><input type="number" step="any" class="cat-input" data-name="Road loss (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>IBLC LILONGWE (tpl)</label><input type="number" step="any" class="cat-input" data-name="IBLC LILONGWE (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>ROUTE SHARE</label><input type="number" step="any" class="cat-input" data-name="ROUTE SHARE" /></div>
+                    <div class="cat-row" data-predefined="true"><label>DEEMED IBLC LILONGWE</label><input type="number" step="any" class="cat-input" data-name="DEEMED IBLC LILONGWE" /></div>
+                    <div class="cat-row" data-predefined="true"><label>PSF REVENUE (tpl)</label><input type="number" step="any" class="cat-input" data-name="PSF REVENUE (tpl)" /></div>
+                    <div class="cat-row" data-predefined="true"><label>Percentage Change</label><input type="number" step="any" class="cat-input" data-name="Percentage Change" /></div>
+                        </div>
+                            <button id="catScrollDown" class="small-scroll down" style="display:none">▼</button>
+                        </div>
+                    </div>
+                    <!-- Right side: Supplier Data Columns -->
+                    <div id="supplierDataSection" style="display:none;grid-template-columns:220px 220px 220px;gap:12px;align-items:start;">
+                        <!-- Oil Com Dar Column -->
+                        <div class="supplier-column" style="background:linear-gradient(180deg,rgba(22,163,74,0.05),rgba(22,163,74,0.02));border:1px solid rgba(22,163,74,0.15);border-radius:8px;padding:12px;">
+                            <h3 style="margin:0 0 12px 0;font-size:14px;font-weight:700;color:#16a34a;text-align:center;">Oil Com Dar</h3>
+                            <button class="small-scroll up" style="display:none">▲</button>
+                            <div id="oilComDarInputs" class="supplier-content" style="display:flex;flex-direction:column;gap:8px;"></div>
+                            <button class="small-scroll down" style="display:none">▼</button>
+                        </div>
+                        <!-- Oil Com MCCL Column -->
+                        <div class="supplier-column" style="background:linear-gradient(180deg,rgba(22,163,74,0.05),rgba(22,163,74,0.02));border:1px solid rgba(22,163,74,0.15);border-radius:8px;padding:12px;">
+                            <h3 style="margin:0 0 12px 0;font-size:14px;font-weight:700;color:#16a34a;text-align:center;">Oil Com MCCL</h3>
+                            <button class="small-scroll up" style="display:none">▲</button>
+                            <div id="oilComMCCLInputs" class="supplier-content" style="display:flex;flex-direction:column;gap:8px;"></div>
+                            <button class="small-scroll down" style="display:none">▼</button>
+                        </div>
+                        <!-- Oil Com Sample Column -->
+                        <div class="supplier-column" style="background:linear-gradient(180deg,rgba(22,163,74,0.05),rgba(22,163,74,0.02));border:1px solid rgba(22,163,74,0.15);border-radius:8px;padding:12px;">
+                            <h3 style="margin:0 0 12px 0;font-size:14px;font-weight:700;color:#16a34a;text-align:center;">Oil Com Sample</h3>
+                            <button class="small-scroll up" style="display:none">▲</button>
+                            <div id="oilComSampleInputs" class="supplier-content" style="display:flex;flex-direction:column;gap:8px;"></div>
+                            <button class="small-scroll down" style="display:none">▼</button>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+                    <input id="newCatName" type="text" placeholder="Custom category name" style="flex:1;padding:8px;border:1px solid rgba(15,23,42,0.06);border-radius:8px;font-size:13px" />
+                    <input id="newCatValue" type="number" step="any" placeholder="value" style="width:120px;padding:8px;border:1px solid rgba(15,23,42,0.06);border-radius:8px;font-size:13px" />
+                    <button type="button" id="addCatBtn" style="padding:8px 10px;border-radius:8px;background:var(--accent);color:#fff;border:none;font-size:13px">Add</button>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;">
+                <button type="submit">Save Entry</button>
+                <button type="button" class="view-btn" id="viewBtn">View Entries</button>
+            </div>
+        </form>
+
+        <!-- Entries display container -->
+        <div id="viewEntriesContainer" style="display:none;margin-top:20px;border:1px solid #e6e6e6;padding:16px;border-radius:8px;background:#fff;">
+            <h2 style="margin-top:0;margin-bottom:12px;font-size:18px;color:#333;">Saved Entries</h2>
+            <table id="viewTable" style="width:100%;border-collapse:collapse;">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;padding:12px;border-bottom:1px solid rgba(15,23,42,0.06);background:linear-gradient(90deg,var(--accent),#7dd3fc);color:#fff">Supplier</th>
+                        <th style="text-align:left;padding:12px;border-bottom:1px solid rgba(15,23,42,0.06);background:linear-gradient(90deg,var(--accent),#7dd3fc);color:#fff">Month</th>
+                        <th style="text-align:left;padding:12px;border-bottom:1px solid rgba(15,23,42,0.06);background:linear-gradient(90deg,var(--accent),#7dd3fc);color:#fff">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Rows will be populated here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- View Previous Month Modal (now includes a small form to filter month/supplier) -->
+    <div id="viewPrevModal" style="display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;background:rgba(2,6,23,0.4);">
+        <div style="width:90%;max-width:900px;background:linear-gradient(180deg,#fff,#fcfdff);padding:18px;border-radius:12px;box-shadow:0 30px 80px rgba(2,6,23,0.4);max-height:80vh;overflow:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h2 style="margin:0;color:#333;">Previous Month Data</h2>
+                <button id="closePrevModal" style="background:transparent;border:none;font-size:22px;color:#111827;cursor:pointer;">&times;</button>
+            </div>
+
+            <form id="prevForm" style="display:grid;grid-template-columns:1fr 220px 120px;gap:12px;align-items:end;margin-bottom:12px;">
+                <div>
+                    <label for="prevMonthSelect">Month</label>
+                    <select id="prevMonthSelect">
+                        <option value="">-- Any month --</option>
+                        <option>January</option>
+                        <option>February</option>
+                        <option>March</option>
+                        <option>April</option>
+                        <option>May</option>
+                        <option>June</option>
+                        <option>July</option>
+                        <option>August</option>
+                        <option>September</option>
+                        <option>October</option>
+                        <option>November</option>
+                        <option>December</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="prevSupplierSelect">Supplier (optional)</label>
+                    <select id="prevSupplierSelect"><option value="">-- Any supplier --</option></select>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button type="submit" id="prevViewBtn">View</button>
+                    <button type="button" id="prevShowAllBtn" class="view-btn" style="padding:8px 10px;border-radius:8px">Show All</button>
+                </div>
+            </form>
+
+            <table id="prevMonthTable" style="width:100%;border-collapse:collapse;">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;padding:12px;border-bottom:1px solid rgba(15,23,42,0.06);background:linear-gradient(90deg,var(--accent),#6ee7b7);color:#fff;">Supplier</th>
+                        <th style="text-align:left;padding:12px;border-bottom:1px solid rgba(15,23,42,0.06);background:linear-gradient(90deg,var(--accent),#6ee7b7);color:#fff;">Month</th>
+                        <th style="text-align:left;padding:12px;border-bottom:1px solid rgba(15,23,42,0.06);background:linear-gradient(90deg,var(--accent),#6ee7b7);color:#fff;">Details</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Formulas Modal -->
+    <div id="formulasModal" style="display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;background:rgba(2,6,23,0.4);">
+        <div style="width:90%;max-width:900px;background:linear-gradient(180deg,#fff,#fcfdff);padding:18px;border-radius:12px;box-shadow:0 30px 80px rgba(2,6,23,0.4);max-height:80vh;overflow-y:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;position:sticky;top:0;background:#fff;padding-bottom:12px;">
+                <h2 style="margin:0;color:#333;">Calculation Formulas</h2>
+                <button onclick="document.getElementById('formulasModal').style.display='none'" style="background:transparent;border:none;font-size:22px;color:#111827;cursor:pointer;">&times;</button>
+            </div>
+            <div style="display:grid;gap:16px;color:#333;line-height:1.6;">
+                <div>
+                    <h3 style="color:var(--accent);margin:8px 0;">FOB Price Calculation</h3>
+                    <p style="margin:4px 0;"><strong>Formula:</strong> (Platt's FOB Med + Ex-Tank Margin) × Exchange Rate</p>
+                    <p style="margin:4px 0;color:#666;font-size:13px;">Calculates the Free on Board price using market reference and margin adjustments.</p>
+                </div>
+                <div>
+                    <h3 style="color:var(--accent);margin:8px 0;">Cost Per Litre</h3>
+                    <p style="margin:4px 0;"><strong>Formula:</strong> (FOB USD/MT ÷ Density) × 1000</p>
+                    <p style="margin:4px 0;color:#666;font-size:13px;">Converts volumetric cost to price per litre using product density.</p>
+                </div>
+                <div>
+                    <h3 style="color:var(--accent);margin:8px 0;">Total Cost Including Transport</h3>
+                    <p style="margin:4px 0;"><strong>Formula:</strong> FOB Cost + Handling + Rail/Road Charges + Customs Duty</p>
+                    <p style="margin:4px 0;color:#666;font-size:13px;">Sums all components including freight, handling, and regulatory costs.</p>
+                </div>
+                <div>
+                    <h3 style="color:var(--accent);margin:8px 0;">Loss Adjustment</h3>
+                    <p style="margin:4px 0;"><strong>Formula:</strong> Total Cost ÷ (1 - Loss %)</p>
+                    <p style="margin:4px 0;color:#666;font-size:13px;">Accounts for product loss during storage and transport.</p>
+                </div>
+                <div>
+                    <h3 style="color:var(--accent);margin:8px 0;">Retail Price</h3>
+                    <p style="margin:4px 0;"><strong>Formula:</strong> (Total Cost + Broker Commission) × (1 + Markup %)</p>
+                    <p style="margin:4px 0;color:#666;font-size:13px;">Calculates final selling price with margin and commission included.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Populate selects from backend
+        function populateSelect(id, items) {
+            const sel = document.getElementById(id);
+            sel.innerHTML = '';
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = 'Select ' + id.charAt(0).toUpperCase() + id.slice(1);
+            sel.appendChild(placeholder);
+            items.forEach(it => {
+                const opt = document.createElement('option');
+                opt.value = it;
+                opt.textContent = it;
+                sel.appendChild(opt);
+            });
+        }
+
+        fetch('/options').then(r => r.json()).then(data => {
+            // only override if backend returns non-empty arrays
+            if (data.ports && data.ports.length) populateSelect('port', data.ports);
+            if (data.suppliers && data.suppliers.length) populateSelect('supplier', data.suppliers);
+            if (data.products && data.products.length) populateSelect('product', data.products);
+            if (data.months && data.months.length) populateSelect('month', data.months);
+            if (data.status && data.status.length) populateSelect('status', data.status);
+        }).catch(err => { console.error('Could not load options', err); });
+
+        // show extra numeric columns header when a port is selected and populate supplier inputs
+        document.getElementById('port').addEventListener('change', function() {
+            const val = this.value;
+            const supplierSection = document.getElementById('supplierDataSection');
+            
+            // Hide/show supplier sections based on port selection
+            if (!val) {
+                supplierSection.style.display = 'none';
+                return;
+            }
+            supplierSection.style.display = 'grid';
+            
+            // Populate supplier input columns with category inputs
+            const categories = document.querySelectorAll('#categoriesGrid .cat-row label');
+            const darContainer = document.getElementById('oilComDarInputs');
+            const mcclContainer = document.getElementById('oilComMCCLInputs');
+            const sampleContainer = document.getElementById('oilComSampleInputs');
+            
+            darContainer.innerHTML = '';
+            mcclContainer.innerHTML = '';
+            sampleContainer.innerHTML = '';
+            
+            categories.forEach(label => {
+                const catName = label.textContent;
+                
+                // Oil Com Dar
+                const darGroup = document.createElement('div');
+                darGroup.className = 'supplier-input-group';
+                const darLabel = document.createElement('label');
+                darLabel.className = 'supplier-input-label';
+                darLabel.textContent = catName;
+                const darInput = document.createElement('input');
+                darInput.type = 'number';
+                darInput.step = 'any';
+                darInput.className = 'supplier-input';
+                darInput.setAttribute('data-category', catName);
+                darInput.setAttribute('data-supplier', 'Oil-Com Dar');
+                darGroup.appendChild(darLabel);
+                darGroup.appendChild(darInput);
+                darContainer.appendChild(darGroup);
+                
+                // Oil Com MCCL
+                const mcclGroup = document.createElement('div');
+                mcclGroup.className = 'supplier-input-group';
+                const mcclLabel = document.createElement('label');
+                mcclLabel.className = 'supplier-input-label';
+                mcclLabel.textContent = catName;
+                const mcclInput = document.createElement('input');
+                mcclInput.type = 'number';
+                mcclInput.step = 'any';
+                mcclInput.className = 'supplier-input';
+                mcclInput.setAttribute('data-category', catName);
+                mcclInput.setAttribute('data-supplier', 'Oil-Com MCCL');
+                mcclGroup.appendChild(mcclLabel);
+                mcclGroup.appendChild(mcclInput);
+                mcclContainer.appendChild(mcclGroup);
+                
+                // Oil Com Sample
+                const sampleGroup = document.createElement('div');
+                sampleGroup.className = 'supplier-input-group';
+                const sampleLabel = document.createElement('label');
+                sampleLabel.className = 'supplier-input-label';
+                sampleLabel.textContent = catName;
+                const sampleInput = document.createElement('input');
+                sampleInput.type = 'number';
+                sampleInput.step = 'any';
+                sampleInput.className = 'supplier-input';
+                sampleInput.setAttribute('data-category', catName);
+                sampleInput.setAttribute('data-supplier', 'Oil-Com sample');
+                sampleGroup.appendChild(sampleLabel);
+                sampleGroup.appendChild(sampleInput);
+                sampleContainer.appendChild(sampleGroup);
+            });
+        });
+
+// add custom category (creates a removable row)
+            document.getElementById('addCatBtn').addEventListener('click', function() {
+                const name = document.getElementById('newCatName').value.trim();
+                const val = document.getElementById('newCatValue').value;
+                if (!name) { alert('Enter a category name'); return; }
+                const grid = document.getElementById('categoriesGrid');
+                const row = document.createElement('div');
+                row.className = 'cat-row';
+                row.setAttribute('data-predefined', 'false');
+                // label
+                const label = document.createElement('label');
+                label.textContent = name;
+                // main input
+                const input = document.createElement('input');
+                input.type = 'number'; input.step = 'any'; input.classList.add('cat-input');
+                input.setAttribute('data-name', name);
+                if (val !== '') input.value = val;
+                // delete
+                const del = document.createElement('button');
+                del.type = 'button'; del.textContent = 'Delete'; del.className = 'btn-delete';
+                del.addEventListener('click', function() { row.remove(); });
+                // assemble
+                row.appendChild(label);
+                row.appendChild(input);
+                row.appendChild(del);
+                grid.appendChild(row);
+                document.getElementById('newCatName').value = '';
+                document.getElementById('newCatValue').value = '';
+        });
+
+        document.getElementById('fuelForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const portVal = document.getElementById('port').value;
+            const supplierVal = document.getElementById('supplier').value;
+            const productVal = document.getElementById('product').value;
+            const statusVal = document.getElementById('status').value;
+            const monthVal = document.getElementById('month').value;
+
+            if (!portVal || !supplierVal || !productVal || !statusVal || !monthVal) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            // gather categories from grouped rows (numeric values)
+            const categories = {};
+            document.querySelectorAll('#categoriesGrid .cat-row').forEach(row => {
+                const inp = row.querySelector('.cat-input');
+                if (!inp) return;
+                const name = inp.getAttribute('data-name') || row.querySelector('label')?.textContent || 'value';
+                const val = inp.value;
+                categories[name] = { value: val };
+            });
+
+            // gather supplier data
+            const supplierData = {
+                'Oil-Com Dar': {},
+                'Oil-Com MCCL': {},
+                'Oil-Com sample': {}
+            };
+            
+            document.querySelectorAll('.supplier-input').forEach(inp => {
+                const supplier = inp.getAttribute('data-supplier');
+                const category = inp.getAttribute('data-category');
+                if (supplier && category && inp.value) {
+                    supplierData[supplier][category] = inp.value;
+                }
+            });
+
+            const payload = {
+                port: portVal,
+                supplier: supplierVal,
+                product: productVal,
+                status: statusVal,
+                month: monthVal,
+                details: JSON.stringify({ categories, supplierData })
+            };
+
+            fetch('/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(r => r.json()).then(resp => {
+                if (resp.success) {
+                    alert('Saved');
+                    document.getElementById('fuelForm').reset();
+                    // clear dynamic category inputs except predefined ones
+                } else {
+                    alert('Save failed');
+                }
+            }).catch(err => { console.error(err); alert('Error saving'); });
+        });
+
+        // Calculate button: simple sum of numeric category values (example)
+        document.getElementById('calcBtn').addEventListener('click', function() {
+            let sum = 0;
+            document.querySelectorAll('#categoriesGrid .cat-input').forEach(inp => {
+                const v = parseFloat(inp.value);
+                if (!isNaN(v)) sum += v;
+            });
+            alert('Categories total (simple sum): ' + sum.toFixed(4));
+        });
+
+        // Open previous-month form modal and handle filtering on submit
+        document.getElementById('viewPrevBtn').addEventListener('click', function() {
+            const modal = document.getElementById('viewPrevModal');
+            const monthSel = document.getElementById('prevMonthSelect');
+            const supplierSel = document.getElementById('prevSupplierSelect');
+            // copy suppliers from main supplier select if available
+            supplierSel.innerHTML = '<option value="">-- Any supplier --</option>';
+            document.querySelectorAll('#supplier option').forEach(opt => {
+                if (!opt.value) return;
+                const copy = opt.cloneNode(true);
+                supplierSel.appendChild(copy);
+            });
+            // set default to previous month
+            const now = new Date();
+            const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+            const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+            monthSel.value = monthNames[prev.getMonth()];
+            modal.style.display = 'flex';
+        });
+
+        document.getElementById('closePrevModal').addEventListener('click', function(){
+            document.getElementById('viewPrevModal').style.display = 'none';
+        });
+
+        function renderPrevEntries(entries){
+            const viewTableBody = document.querySelector('#prevMonthTable tbody');
+            viewTableBody.innerHTML = '';
+            entries.forEach(e => {
+                const newRow = viewTableBody.insertRow();
+                newRow.insertCell(0).textContent = e.supplier;
+                newRow.insertCell(1).textContent = e.month || '';
+                let detailsText = '';
+                try {
+                    const d = typeof e.details === 'string' ? JSON.parse(e.details) : e.details;
+                    if (d && d.categories) {
+                        const parts = [];
+                        for (const k in d.categories) {
+                            parts.push(k + ': ' + (d.categories[k].value || d.categories[k] || '-'));
+                        }
+                        detailsText = parts.join(' | ');
+                    }
+                } catch (_) {
+                    detailsText = JSON.stringify(e.details);
+                }
+                newRow.insertCell(2).textContent = detailsText;
+            });
+        }
+
+        document.getElementById('prevForm').addEventListener('submit', function(ev){
+            ev.preventDefault();
+            const month = document.getElementById('prevMonthSelect').value;
+            const supplier = document.getElementById('prevSupplierSelect').value;
+            fetch('/list').then(r => r.json()).then(entries => {
+                let filtered = entries;
+                if (month) filtered = filtered.filter(e => e.month === month);
+                if (supplier) filtered = filtered.filter(e => e.supplier === supplier);
+                renderPrevEntries(filtered);
+            }).catch(err => { console.error(err); alert('Could not load previous month data'); });
+        });
+
+        document.getElementById('prevShowAllBtn').addEventListener('click', function(){
+            fetch('/list').then(r => r.json()).then(entries => { renderPrevEntries(entries); }).catch(()=>alert('Could not load entries'));
+        });
+
+        // Formulas button
+        document.getElementById('formulasBtn').addEventListener('click', function() {
+            document.getElementById('formulasModal').style.display = 'flex';
+        });
+
+        // View Entry button: fetch saved entries and display inline
+        document.getElementById('viewBtn').addEventListener('click', function() {
+            fetch('/list').then(r => r.json()).then(entries => {
+                const container = document.getElementById('viewEntriesContainer');
+                const viewTableBody = document.querySelector('#viewTable tbody');
+                viewTableBody.innerHTML = '';
+                entries.forEach(e => {
+                    const newRow = viewTableBody.insertRow();
+                    newRow.insertCell(0).textContent = e.supplier;
+                    newRow.insertCell(1).textContent = e.month || '';
+                    // try to parse details JSON
+                    let detailsText = '';
+                    try {
+                        const d = typeof e.details === 'string' ? JSON.parse(e.details) : e.details;
+                        if (d && d.categories) {
+                            const parts = [];
+                            for (const k in d.categories) {
+                                parts.push(k + ': ' + (d.categories[k] === '' ? '-' : d.categories[k]));
+                            }
+                            detailsText = parts.join(' | ');
+                        } else if (e.details) {
+                            detailsText = typeof e.details === 'string' ? e.details : JSON.stringify(e.details);
+                        }
+                    } catch (_) {
+                        detailsText = e.details || '';
+                    }
+                    newRow.insertCell(2).textContent = detailsText;
+                });
+                container.style.display = 'block';
+            }).catch(err => { console.error(err); alert('Could not load entries'); });
+        });
+
+        // Initialize scroll controls for categories and supplier columns
+        (function initScrollControls(){
+            function hookup(contentEl, upBtn, downBtn){
+                if(!contentEl) return;
+                const check = () => {
+                    const need = contentEl.scrollHeight > contentEl.clientHeight + 4;
+                    upBtn.style.display = need ? 'flex' : 'none';
+                    downBtn.style.display = need ? 'flex' : 'none';
+                };
+                upBtn.addEventListener('click', () => { contentEl.scrollBy({top:-120,behavior:'smooth'}); });
+                downBtn.addEventListener('click', () => { contentEl.scrollBy({top:120,behavior:'smooth'}); });
+                // re-check on resize and scroll
+                window.addEventListener('resize', check);
+                contentEl.addEventListener('scroll', () => {
+                    // show/hide based on whether content fits
+                    check();
+                });
+                // observe DOM changes (useful for supplier columns populated dynamically)
+                const mo = new MutationObserver(check);
+                mo.observe(contentEl, {childList:true,subtree:true,characterData:true});
+                // initial check
+                setTimeout(check,40);
+            }
+
+            // categories
+            const catContent = document.getElementById('categoriesGrid');
+            const catUp = document.getElementById('catScrollUp');
+            const catDown = document.getElementById('catScrollDown');
+            hookup(catContent, catUp, catDown);
+
+            // suppliers
+            document.querySelectorAll('.supplier-column').forEach(col => {
+                const up = col.querySelector('.small-scroll.up');
+                const down = col.querySelector('.small-scroll.down');
+                const content = col.querySelector('.supplier-content');
+                hookup(content, up, down);
+            });
+        })();
+    </script>
+</body>
+</html>
